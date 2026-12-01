@@ -4,7 +4,7 @@
 
 Repo gồm cả **backend** (Spring Boot, thư mục gốc) và **frontend** (React, thư mục `frontend/`). Khi đóng gói, frontend được build vào `static/` của backend, chạy chung **một container** cùng origin (cookie JWT là `SameSite=Strict`).
 
-- Bản chạy thật: **https://legacyvault.codes** (Azure App Service + Azure Database for MySQL, file lưu trên Cloudflare R2).
+- Bản chạy thật: **https://legacyvault.codes** (Render free + TiDB Cloud Starter, file lưu trên Cloudflare R2; app tự ngủ khi không có truy cập, lần mở đầu có thể chờ khoảng 1 phút).
 - Môn học: SWP391. Tài liệu yêu cầu: xem [docs/README.md](docs/README.md).
 
 ## Mục lục
@@ -37,7 +37,7 @@ Repo gồm cả **backend** (Spring Boot, thư mục gốc) và **frontend** (Re
 | Thanh toán | VNPay (sandbox) cho gói VIP |
 | Trợ lý AI | `AI_PROVIDER=mock` (mặc định) hoặc `gemini`; dự phòng khi Gemini lỗi: Groq (ảnh, văn bản) / DeepSeek (văn bản) |
 | PDF | OpenPDF + font Noto Sans (`src/main/resources/fonts/`) |
-| CI/CD | GitHub Actions: `Java CI` (mọi PR và push `main`) → `Deploy` (build image, đẩy GHCR, cập nhật Azure Web App) |
+| CI/CD | GitHub Actions: `Java CI` (mọi PR và push `main`) → `Deploy` (build image, đẩy GHCR, gọi Deploy Hook của Render) |
 
 ## 2. Yêu cầu môi trường
 
@@ -105,7 +105,7 @@ PowerShell:
 $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
 ```
 
-> Giá trị thật của bí mật (mật khẩu DB, key, App Password, VNPay secret, khóa R2) chỉ để trong `.env` trên máy hoặc App Settings trên Azure. Không dán vào code, commit, issue hay nhóm chat.
+> Giá trị thật của bí mật (mật khẩu DB, key, App Password, VNPay secret, khóa R2) chỉ để trong `.env` trên máy hoặc biến môi trường trên Render. Không dán vào code, commit, issue hay nhóm chat.
 
 ## 4. Khởi động MySQL (và MinIO) bằng Docker Compose
 
@@ -156,7 +156,7 @@ curl http://localhost:8084/actuator/health    # {"status":"UP"}
 
 Lần khởi động đầu, Flyway tự tạo bảng (mục 9) và `DataInitializer` seed vai trò, quyền và tài khoản Admin (nếu đặt `APP_ADMIN_EMAIL` / `APP_ADMIN_PASSWORD`).
 
-Thử thanh toán VNPay sandbox trên máy: VNPay không gọi IPN về `localhost` được, nên có thể đặt thêm `APP_VNPAY_ACTIVATEONRETURN=true` (chỉ local, **không bao giờ đặt trên Azure**) để gói được kích hoạt khi trình duyệt quay về `vnpay-return`.
+Thử thanh toán VNPay sandbox trên máy: VNPay không gọi IPN về `localhost` được, nên có thể đặt thêm `APP_VNPAY_ACTIVATEONRETURN=true` (chỉ local, **không bao giờ đặt trên Render**) để gói được kích hoạt khi trình duyệt quay về `vnpay-return`.
 
 ## 6. Chạy frontend
 
@@ -191,9 +191,9 @@ Cấu hình nằm ở `src/main/resources/`:
 | `application.yaml` | Luôn nạp. Cổng, Flyway, mail, JWT, storage, VNPay, Google, AI, CORS. Đọc bộ biến `DB_HOST`, `DB_PORT`, `MYSQL_*` |
 | `application-local.yaml` | Chạy trên máy cá nhân. Có giá trị mặc định cho DB, **bật eKYC mock** |
 | `application-docker.yaml` | App chạy trong container trên máy, **bật eKYC mock** |
-| `application-prod.yaml` | Azure. Kết nối MySQL bắt buộc SSL, `cookie-secure: true`. **eKYC mock tắt** (Beneficiary xác thực bằng OTP) |
+| `application-prod.yaml` | Bản chạy thật (Render + TiDB). Kết nối MySQL bắt buộc SSL, `cookie-secure: true`. **eKYC mock tắt** (Beneficiary xác thực bằng OTP) |
 
-Trên Azure đặt `SPRING_PROFILES_ACTIVE=prod`.
+Trên Render đặt `SPRING_PROFILES_ACTIVE=prod`.
 
 ## 9. Database và Flyway migration
 
@@ -206,7 +206,7 @@ Trên Azure đặt `SPRING_PROFILES_ACTIVE=prod`.
 
 ## 10. Tác vụ định kỳ (scheduler)
 
-Các tác vụ chạy trong chính ứng dụng (`@Scheduled`), nên trên Azure phải bật **Always On** và chỉ chạy **1 instance** (2 instance sẽ chạy trùng, gửi mail trùng).
+Các tác vụ chạy trong chính ứng dụng (`@Scheduled`), nên chỉ được chạy **1 instance** (2 instance sẽ chạy trùng, gửi mail trùng). Gói Free của Render cho app ngủ sau 15 phút không có truy cập: lúc ngủ DMS và các job nền **không chạy**, chỉ chạy tiếp khi có người mở trang. Cần job chạy liên tục thì phải dùng gói trả phí hoặc nơi chạy luôn bật.
 
 | Tác vụ | Thuộc tính | Mặc định |
 |---|---|---|
@@ -239,21 +239,22 @@ Có thể đổi bằng biến môi trường theo relaxed binding của Spring,
 | Workflow | Khi nào chạy | Làm gì |
 |---|---|---|
 | `.github/workflows/java_ci.yml` (**Java CI**) | Mọi pull request, mọi push vào `main` | `mvn clean verify` trên JDK 25 |
-| `.github/workflows/deploy.yml` (**Deploy**) | Sau khi Java CI xanh trên push vào `main`, hoặc bấm tay **Run workflow** | Build image, đẩy `ghcr.io/azerc18/legacy-vault:<commit>` và `:latest`, chuyển Azure Web App sang image mới, chờ `https://legacyvault.codes/actuator/health` trả `UP` |
+| `.github/workflows/deploy.yml` (**Deploy**) | Sau khi Java CI xanh trên push vào `main`, hoặc bấm tay **Run workflow** | Build image, đẩy `ghcr.io/azerc18/legacy-vault:<commit>` và `:latest`, gọi Deploy Hook để Render chạy image mới, chờ `https://legacyvault.codes/actuator/health` trả `UP` |
 
 - **Deploy lại hoặc rollback**: GitHub → Actions → Deploy → Run workflow → nhập commit SHA (hoặc nhánh).
-- Hạ tầng: resource group `rg-legacyvault`, Web App `legacyvault-luctieulinhdong` (App Service B1 Linux, container, 1 instance, Always On), Azure Database for MySQL Flexible Server (8.4), Cloudflare R2 bucket `legacyvault`, domain `legacyvault.codes` với chứng chỉ managed của Azure.
-- Đăng nhập Azure trong workflow bằng OIDC (`vars.AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` của environment `legacy-vault`), không lưu mật khẩu trong repo.
-- App Settings tối thiểu trên Web App: `WEBSITES_PORT=8084`, `SPRING_PROFILES_ACTIVE=prod`, nhóm DB (`DB_HOST`, `DB_PORT`, `MYSQL_*`), `JWT_SECRET`, `CRYPTO_MASTER_KEY`, `MAIL_*`, `FRONTEND_BASE_URL=https://legacyvault.codes`, `APP_STORAGE_PROVIDER=s3` + nhóm `S3_*` của R2, `VNPAY_*` (với `VNPAY_RETURN_URL=https://legacyvault.codes/api/payments/vnpay-return`), `AI_PROVIDER`, `GOOGLE_CLIENT_ID`. Giá trị chỉ đặt trên Azure, không ghi vào repo.
-- VNPay: IPN URL đăng ký ở cổng merchant là `https://legacyvault.codes/api/payments/vnpay-ipn`.
-- Mọi thay đổi tài nguyên Azure hoặc phát sinh chi phí phải hỏi chủ subscription trước.
+- Hạ tầng: Render Web Service (gói Free, Singapore, chạy image `ghcr.io/azerc18/legacy-vault`), TiDB Cloud Starter (MySQL tương thích, AWS Singapore, giới hạn chi tiêu $0), Cloudflare R2 bucket `legacyvault`, domain `legacyvault.codes` gắn trong Render (HTTPS do Render cấp).
+- Secret của environment `legacy-vault`: `RENDER_DEPLOY_HOOK_URL` (Render → Settings → Deploy Hook). Không còn dùng đăng nhập Azure.
+- Biến môi trường tối thiểu trên Render: `SPRING_PROFILES_ACTIVE=prod`, `SERVER_PORT=10000` (cổng Render kiểm tra), `JAVA_OPTS=-Xmx300m -XX:+UseSerialGC -Xss512k` (gói free chỉ có 512 MB RAM, 0,1 CPU), nhóm DB của TiDB (`DB_HOST`, `DB_PORT=4000`, `MYSQL_*`; user TiDB có tiền tố), `JWT_SECRET`, `CRYPTO_MASTER_KEY`, `MAIL_*`, `FRONTEND_BASE_URL=https://legacyvault.codes`, `APP_STORAGE_PROVIDER=s3` + nhóm `S3_*` của R2, `VNPAY_*` (với `VNPAY_RETURN_URL=https://legacyvault.codes/api/payments/vnpay-return`), `AI_PROVIDER`, `GOOGLE_CLIENT_ID`. Giá trị chỉ đặt trên Render, không ghi vào repo.
+- VNPay: IPN URL đăng ký ở cổng merchant là `https://legacyvault.codes/api/payments/vnpay-ipn`. Google: Authorized JavaScript origins phải có `https://legacyvault.codes`.
+- TiDB không chạy được nguyên migration `V20261102_1800` (ALTER ... AFTER cột vừa thêm trong cùng câu lệnh). Vì vậy dữ liệu được chuyển bằng `mysqldump` từ DB cũ, kèm bảng `flyway_schema_history`. Không sửa file migration đã áp dụng (đổi checksum). Migration mới phải tránh cú pháp đó.
+- Mọi thay đổi gây phát sinh chi phí (nâng gói Render, TiDB, R2) phải hỏi Ý trước.
 
 ## 13. Cấu trúc thư mục
 
 ```
 legacy-vault/
 ├── .env.example                 # mẫu biến môi trường (commit); .env thật không commit
-├── .github/workflows/           # java_ci.yml (CI), deploy.yml (CD lên Azure)
+├── .github/workflows/           # java_ci.yml (CI), deploy.yml (CD lên Render)
 ├── .mvn/wrapper/, mvnw, mvnw.cmd
 ├── Dockerfile, .dockerignore    # build FE + BE thành 1 image
 ├── docker-compose.yml           # MySQL 8.4 + MinIO cho local/dev

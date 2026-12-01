@@ -1,6 +1,7 @@
 name: Deploy
 
 # Chạy sau khi Java CI xanh trên main, hoặc bấm tay (Run workflow) để deploy lại / rollback một commit.
+# Đích deploy: Render (Web Service chạy image từ GHCR).
 on:
   workflow_run:
     workflows: ["Java CI"]
@@ -16,16 +17,13 @@ on:
 permissions:
   contents: read
   packages: write
-  id-token: write
 
 concurrency:
-  group: deploy-azure
+  group: deploy-render
   cancel-in-progress: false
 
 env:
   IMAGE: ghcr.io/azerc18/legacy-vault
-  RESOURCE_GROUP: rg-legacyvault
-  WEBAPP: legacyvault-luctieulinhdong
   HEALTH_URL: https://legacyvault.codes/actuator/health
 
 jobs:
@@ -60,27 +58,28 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - uses: azure/login@v2
-        with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-
-      - name: Switch Web App to new image
+      # Render (Existing Image) không tự kéo image mới: gọi Deploy Hook kèm tag commit vừa đẩy.
+      # Secret RENDER_DEPLOY_HOOK_URL lấy ở Render → Settings → Deploy Hook, lưu trong environment legacy-vault.
+      - name: Deploy on Render
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
         run: |
-          az webapp config container set -g "$RESOURCE_GROUP" -n "$WEBAPP" \
-            --container-image-name "$IMAGE:${{ steps.meta.outputs.sha }}" \
-            --container-registry-url https://ghcr.io -o none
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "::error::Thiếu secret RENDER_DEPLOY_HOOK_URL trong environment legacy-vault"
+            exit 1
+          fi
+          IMG=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$IMAGE:${{ steps.meta.outputs.sha }}")
+          curl -fsS -X POST "${RENDER_DEPLOY_HOOK_URL}&imgURL=${IMG}" > /dev/null
+          echo "Đã yêu cầu Render deploy $IMAGE:${{ steps.meta.outputs.sha }}"
 
-      # App khởi động ~2–6 phút. Container cũ còn phục vụ trong lúc chờ, nên đợi trước rồi mới kiểm;
-      # nếu container mới lỗi, App Service dừng site và health sẽ không UP.
+      # Gói free của Render (0,1 CPU) khởi động Spring Boot mất vài phút; chờ tối đa khoảng 15 phút.
       - name: Wait for health
         run: |
-          sleep 300
-          for _ in $(seq 1 30); do
-            if curl -fsS --max-time 20 "$HEALTH_URL" | grep -q '"status":"UP"'; then
+          sleep 120
+          for _ in $(seq 1 40); do
+            if curl -fsS --max-time 60 "$HEALTH_URL" | grep -q '"status":"UP"'; then
               echo "UP"; exit 0
             fi
             sleep 20
           done
-          echo "App did not become healthy, check Log stream on Azure"; exit 1
+          echo "App did not become healthy, check Logs on Render"; exit 1
