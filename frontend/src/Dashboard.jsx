@@ -504,6 +504,7 @@ export default function Dashboard() {
                     <div className="mt-6 pt-5 border-t border-white/10 flex flex-wrap justify-between gap-3 text-sm text-white/70">
                         <span>{t('footerNav.legal1')}</span>
                         <span>{t('footerNav.legal2')}</span>
+                        <Link to="/privacy" className="hover:text-white">{t('footer.privacy')}</Link>
                     </div>
                 </div>
             </footer>

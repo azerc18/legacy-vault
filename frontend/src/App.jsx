@@ -60,6 +60,7 @@ const AdminAiSettings = lazy(() => import('./Admin/AdminAiSettings.jsx'));
 const AdminIntegrations = lazy(() => import('./Admin/AdminIntegrations.jsx'));
 const AdminSystemPolicies = lazy(() => import('./Admin/AdminSystemPolicies.jsx'));
 const DemoEntry = lazy(() => import('./Common/DemoEntry.jsx'));
+const PrivacyPolicy = lazy(() => import('./Common/PrivacyPolicy.jsx'));
 
 // Bọc trang bằng kiểm tra role; roles = null => chỉ cần đăng nhập
 const guard = (roles, el) => <RequireRole roles={roles}>{el}</RequireRole>;
@@ -84,6 +85,7 @@ function App() {
                 {/* Công khai */}
                 <Route path="/" element={<Dashboard />} />
                 <Route path="/demo" element={<DemoEntry />} />
+                <Route path="/privacy" element={<PrivacyPolicy />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/verify-email" element={<VerifyEmail />} />
