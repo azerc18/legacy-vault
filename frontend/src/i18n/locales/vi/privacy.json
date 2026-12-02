@@ -1,0 +1,86 @@
+{
+  "metaTitle": "Chính sách quyền riêng tư | LegacyVault",
+  "title": "Chính sách quyền riêng tư",
+  "updated": "Cập nhật lần cuối: 02/12/2026",
+  "back": "Về trang chủ",
+  "intro": "LegacyVault là dự án sinh viên (SWP391, FPT University) giúp mọi người lên kế hoạch bàn giao tài sản số. Trang này giải thích dịch vụ xử lý dữ liệu cá nhân nào, vì sao, và những bên nào khác tham gia xử lý. Đây cũng là chính sách quyền riêng tư mà chúng tôi cung cấp cho các nhà cung cấp dịch vụ bên thứ ba, ví dụ đơn vị gửi email giao dịch.",
+  "sections": [
+    {
+      "h": "1. Chúng tôi là ai",
+      "p": [
+        "LegacyVault do nhóm sinh viên thực hiện dự án vận hành, mã nguồn tại https://github.com/azerc18/legacy-vault. Đây không phải công ty thương mại và không thay thế tư vấn pháp lý."
+      ]
+    },
+    {
+      "h": "2. Dữ liệu chúng tôi thu thập",
+      "list": [
+        "Dữ liệu tài khoản: họ tên, email, mật khẩu (chỉ lưu dạng băm), số điện thoại (tùy chọn), ngôn ngữ ưa thích, và thông tin đăng nhập nếu bạn dùng Google.",
+        "Dữ liệu két bạn tạo: tên két, bản ghi tài sản, ghi chú và tệp bạn tải lên. Nội dung nhạy cảm được ứng dụng mã hóa trước khi lưu.",
+        "Người bạn chỉ định: người thụ hưởng và người thi hành (tên và email) bạn thêm vào két.",
+        "Dữ liệu xác minh danh tính: nếu bạn chọn xác minh danh tính, thông tin bạn gửi cho bước này, chỉ dùng cho việc xác minh.",
+        "Dữ liệu thanh toán: gói dịch vụ, trạng thái và mã giao dịch từ cổng thanh toán. Chúng tôi không lưu số thẻ.",
+        "Dữ liệu kỹ thuật và bảo mật: nhật ký hoạt động (ví dụ lần đăng nhập) và địa chỉ IP để giới hạn tần suất và chống lạm dụng."
+      ]
+    },
+    {
+      "h": "3. Cách chúng tôi dùng dữ liệu",
+      "list": [
+        "Để vận hành dịch vụ: đăng nhập, két, nhắc check-in của Dead Man's Switch và bàn giao cho những người bạn chỉ định.",
+        "Chỉ gửi email giao dịch: mã xác minh và mã dùng một lần, đặt lại mật khẩu, nhắc check-in và thông báo về chính tài khoản của bạn.",
+        "Để giữ an toàn cho dịch vụ và ngăn lạm dụng.",
+        "Chúng tôi không bán dữ liệu cá nhân, không gửi email quảng cáo hay hàng loạt, và không dùng dữ liệu của bạn cho quảng cáo."
+      ]
+    },
+    {
+      "h": "4. Email",
+      "p": [
+        "Chúng tôi chỉ gửi email cho người đã đăng ký trên website hoặc người được một người dùng đã đăng ký chỉ định làm người thụ hưởng hay người thi hành, và chỉ về tài khoản hoặc két đó. Chúng tôi không mua, thuê hay nhập danh sách email. Lượng email rất thấp."
+      ]
+    },
+    {
+      "h": "5. Nhà cung cấp dịch vụ",
+      "p": [
+        "Để vận hành dịch vụ, chúng tôi dùng các nhà cung cấp sau, xử lý dữ liệu thay mặt chúng tôi:"
+      ],
+      "list": [
+        "Lưu trữ ứng dụng: Render.",
+        "Cơ sở dữ liệu: TiDB Cloud.",
+        "Lưu tệp: Cloudflare R2 (tệp được ứng dụng mã hóa).",
+        "Gửi email giao dịch: một nhà cung cấp email SMTP bên thứ ba.",
+        "Đăng nhập và bảo mật: Google Sign-In (nếu bạn dùng) và Cloudflare Turnstile (chống bot).",
+        "Thanh toán: VNPay và PayPal (chế độ thử nghiệm/sandbox trong khi đây là dự án sinh viên).",
+        "Trợ lý AI (tùy chọn): một nhà cung cấp AI bên ngoài có thể nhận nội dung bạn nhập vào khung chat trợ lý."
+      ]
+    },
+    {
+      "h": "6. Thời gian lưu và xóa dữ liệu",
+      "p": [
+        "Chúng tôi giữ dữ liệu khi tài khoản của bạn còn tồn tại. Bạn có thể xóa tài khoản trong trang hồ sơ, việc này xóa tài khoản và dữ liệu két theo thời gian chờ và quy tắc hiển thị tại đó. Bản sao lưu và nhật ký có thể còn tồn tại trong thời gian ngắn."
+      ]
+    },
+    {
+      "h": "7. Lựa chọn của bạn",
+      "p": [
+        "Bạn có thể xem và cập nhật hồ sơ, chọn ngôn ngữ và xóa tài khoản. Với các yêu cầu khác về dữ liệu của bạn, hãy liên hệ chúng tôi theo thông tin bên dưới."
+      ]
+    },
+    {
+      "h": "8. Bảo mật",
+      "p": [
+        "Mật khẩu được băm, nội dung nhạy cảm được mã hóa, kết nối dùng HTTPS và số lần đăng nhập bị giới hạn. Không hệ thống nào an toàn tuyệt đối và đây là dự án sinh viên, vì vậy vui lòng đừng lưu thông tin mà việc mất đi sẽ gây hậu quả nghiêm trọng."
+      ]
+    },
+    {
+      "h": "9. Thay đổi",
+      "p": [
+        "Chúng tôi có thể cập nhật chính sách này và sẽ đổi ngày ở trên khi có thay đổi."
+      ]
+    },
+    {
+      "h": "10. Liên hệ",
+      "p": [
+        "Mở một issue tại https://github.com/azerc18/legacy-vault/issues hoặc liên hệ nhóm dự án qua môn học ở trường."
+      ]
+    }
+  ]
+}

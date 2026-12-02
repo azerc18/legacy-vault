@@ -1,0 +1,86 @@
+{
+  "metaTitle": "Privacy Policy | LegacyVault",
+  "title": "Privacy Policy",
+  "updated": "Last updated: 2 December 2026",
+  "back": "Back to home",
+  "intro": "LegacyVault is a student project (SWP391, FPT University) that helps people plan how their digital assets are handed over. This page explains what personal data the service handles, why, and who else touches it. It is also the privacy policy we provide to third-party service providers, such as our transactional email sender.",
+  "sections": [
+    {
+      "h": "1. Who we are",
+      "p": [
+        "LegacyVault is operated by the student team behind the project at https://github.com/azerc18/legacy-vault. It is not a commercial company and does not replace legal advice."
+      ]
+    },
+    {
+      "h": "2. Data we collect",
+      "list": [
+        "Account data: full name, email address, password (stored only as a hash), optional phone number, preferred language, and sign-in details if you use Google Sign-In.",
+        "Vault data you create: vault names, asset records, notes, and files you upload. Sensitive content is encrypted by the application before it is stored.",
+        "People you name: beneficiaries and executors (name and email) that you add to a vault.",
+        "Identity verification data: if you choose to verify your identity, the information you submit for that check, which is used only for verification.",
+        "Billing data: plan, payment status and transaction references from the payment gateway. We do not store card numbers.",
+        "Technical and security data: activity and audit logs (such as sign-in events), and IP address for rate limiting and abuse protection."
+      ]
+    },
+    {
+      "h": "3. How we use data",
+      "list": [
+        "To run the service: sign-in, vaults, the Dead Man's Switch check-ins, and handover to the people you designate.",
+        "To send transactional emails only: verification and one-time codes, password reset, check-in reminders, and notifications about your own account.",
+        "To keep the service secure and prevent abuse.",
+        "We do not sell personal data, do not send marketing or bulk emails, and do not use your data for advertising."
+      ]
+    },
+    {
+      "h": "4. Email",
+      "p": [
+        "We send email only to people who registered on our site or were named by a registered user as a beneficiary or executor, and only about that account or vault. We do not buy, rent or import email lists. Email volume is low."
+      ]
+    },
+    {
+      "h": "5. Service providers",
+      "p": [
+        "To run the service we rely on these providers, who process data on our behalf:"
+      ],
+      "list": [
+        "Application hosting: Render.",
+        "Database: TiDB Cloud.",
+        "File storage: Cloudflare R2 (stored files are encrypted by the application).",
+        "Transactional email delivery: a third-party SMTP email provider.",
+        "Sign-in and security: Google Sign-In (if you use it) and Cloudflare Turnstile (bot protection).",
+        "Payments: VNPay and PayPal (sandbox/test mode while this is a student project).",
+        "Optional AI assistant: an external AI provider may receive the text you type into the assistant chat."
+      ]
+    },
+    {
+      "h": "6. Retention and deletion",
+      "p": [
+        "We keep your data while your account exists. You can delete your account from your profile page, which removes your account and vault data subject to the delay and rules shown there. Backups and logs may persist for a short period."
+      ]
+    },
+    {
+      "h": "7. Your choices",
+      "p": [
+        "You can view and update your profile, choose your language, and delete your account. For other requests about your data, contact us using the details below."
+      ]
+    },
+    {
+      "h": "8. Security",
+      "p": [
+        "Passwords are hashed, sensitive content is encrypted, traffic uses HTTPS, and sign-in attempts are rate limited. No system is perfectly secure, and this is a student project, so please do not store information whose loss would be critical."
+      ]
+    },
+    {
+      "h": "9. Changes",
+      "p": [
+        "We may update this policy and will change the date above when we do."
+      ]
+    },
+    {
+      "h": "10. Contact",
+      "p": [
+        "Open an issue at https://github.com/azerc18/legacy-vault/issues or contact the project team through your university course."
+      ]
+    }
+  ]
+}
